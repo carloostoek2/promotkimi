@@ -62,7 +62,7 @@ export async function processAnalysisJob(job: Job<AnalysisJobData>) {
   }
 }
 
-export async function onAnalysisCompleted(job: Job<AnalysisJobData>, result: any) {
+export async function onAnalysisCompleted(job: Job<AnalysisJobData>, result: unknown) {
   console.log(`[Worker] Job completado:`, result);
 }
 

@@ -4,6 +4,7 @@ import { processAnalysisJob, onAnalysisCompleted, onAnalysisFailed } from '../wo
 
 // Cola de análisis
 export const analysisQueue = new Queue('analysis', {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   connection: redis as any,
   defaultJobOptions: {
     attempts: 3,
@@ -23,6 +24,7 @@ export const analysisWorker = new Worker(
     return processAnalysisJob(job);
   },
   {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     connection: redis as any,
     concurrency: 2
   }

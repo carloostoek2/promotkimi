@@ -200,7 +200,9 @@ export async function updatePromptAnalysis(
     inputMode?: InputMode | null;
     preservation?: Preservation | null;
     tags?: string[];
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     metadata?: Record<string, any>;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     analysisResult?: Record<string, any>;
   }
 ) {

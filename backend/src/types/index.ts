@@ -1,6 +1,5 @@
 import {
   Category,
-  AnalysisStatus,
   ImageIntent,
   ImageTarget,
   InputMode,
@@ -24,6 +23,7 @@ export interface UpdatePromptInput {
   targets?: ImageTarget[];
   inputMode?: InputMode | null;
   preservation?: Preservation | null;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   metadata?: Record<string, any>;
   tags?: string[];
 }
@@ -53,6 +53,7 @@ export interface AnalysisResult {
   inputMode?: InputMode | null;
   preservation?: Preservation | null;
   tags: string[];
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   metadata: Record<string, any>;
   confidence: number;
 }

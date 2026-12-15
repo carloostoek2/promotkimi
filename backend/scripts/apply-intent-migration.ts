@@ -56,7 +56,7 @@ function main(): void {
     });
 
     console.log('[apply-intent-migration] Done. Run `npx prisma migrate status` to confirm.');
-  } catch (error) {
+  } catch {
     console.error('[apply-intent-migration] Migration failed.');
     process.exit(1);
   }

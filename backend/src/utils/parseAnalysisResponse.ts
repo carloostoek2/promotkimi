@@ -25,7 +25,7 @@ export function parseAnalysisContent(content: string, providerLabel = 'IA'): Ana
   try {
     const result: AnalysisResult = JSON.parse(jsonContent);
     return sanitizeAnalysisResult(result);
-  } catch (error) {
+  } catch {
     console.error(`Error parseando JSON de ${providerLabel}:`, content);
     throw new Error(`Respuesta inválida de ${providerLabel}: no es JSON válido`);
   }

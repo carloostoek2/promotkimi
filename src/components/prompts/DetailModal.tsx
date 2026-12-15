@@ -303,7 +303,7 @@ export function DetailModal() {
       removeToast(toastId);
       showSuccess('Prompt eliminado exitosamente');
       closeDetailModal();
-    } catch (error) {
+    } catch {
       removeToast(toastId);
       showError('Error eliminando prompt');
     }
@@ -531,7 +531,7 @@ export function DetailModal() {
                   </h3>
                   <div className="grid grid-cols-2 gap-3">
                     {Object.entries(prompt.metadata).map(([key, value]) => (
-                      value && (
+                      Boolean(value) && (
                         <div key={key} className="p-3 bg-[#1A1A24] rounded-lg">
                           <p className="text-xs text-[#71717A] capitalize">{key}</p>
                           <p className="text-sm text-white capitalize">{String(value)}</p>

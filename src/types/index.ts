@@ -48,12 +48,12 @@ export interface Prompt {
   targets: ImageTarget[];
   inputMode: InputMode | null;
   preservation: Preservation | null;
-  metadata: Record<string, any> | null;
+  metadata: Record<string, unknown> | null;
   imageUrl: string | null;
   thumbnailUrl: string | null;
   isFavorite: boolean;
   analysisStatus: AnalysisStatus;
-  analysisResult: Record<string, any> | null;
+  analysisResult: Record<string, unknown> | null;
   createdAt: string;
   updatedAt: string;
   tags: PromptTag[];
@@ -124,7 +124,7 @@ export interface UpdatePromptInput {
   content?: string;
   category?: Category;
   subcategory?: string;
-  metadata?: Record<string, any>;
+  metadata?: Record<string, unknown>;
   tags?: string[];
 }
 
