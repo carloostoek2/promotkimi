@@ -1,0 +1,13 @@
+.git
+.gitignore
+node_modules
+dist
+coverage
+.env
+.env.*
+*.log
+.planning
+.grok
+.atl
+.DS_Store
+Thumbs.db
