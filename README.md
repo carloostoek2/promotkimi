@@ -1,10 +1,24 @@
-# PromptVault
+# PromptVault (promotkimi)
 
 Sistema de Repositorio de Prompts con Análisis Automático mediante IA
 
+## 📦 Estado actual: contenedores (verificado 2026-12-19)
+
+La producción de `promotkimi` corre en **Docker Compose** en el servidor local, no en Railway:
+
+- **Stack (fuente de verdad):** `/home/ubuntu/stacks/promotkimi/compose.yaml`; repo: `/home/ubuntu/repos/promotkimi` (rama `main`).
+- **URL pública:** `https://kimi.srtak.ink` vía `cloudflared-edge` (Cloudflare Tunnel).
+- **Contenedores:** `promotkimi-postgres`, `promotkimi-redis`, `promotkimi-migrate` (one-shot), `promotkimi-api` y `promotkimi-web`; `web` también escucha en `127.0.0.1:8082` para smoke local.
+- **Datos:** volumen `pgdata` para PostgreSQL, volumen `redisdata` para Redis y bind mount `/home/ubuntu/data/promotkimi/uploads:/app/uploads` para archivos; base restaurada desde Railway el 2026-12-14 (129 prompts, 356 versiones).
+- **Secretos:** montados como Docker Compose secrets en `/run/secrets` desde `/home/ubuntu/stacks/promotkimi/secrets/`; `.env` y `app.env` solo contienen configuración no sensible.
+- **Operación y despliegue:** `stackctl`, `deploy.sh` y auto-deploy por push a `main` (Komodo). Cada cambio se commitea y se pushea a `main`; el push dispara el despliegue en producción, así que deja el repo limpio antes de empujar.
+- **Railway:** quedó **detenido como respaldo frío** desde el 2026-12-14; no es el entorno actual.
+
+Detalle completo (servicios, límites, redes, datos, migraciones, respaldos, restauración, rollback, validaciones y reglas de seguridad): [docs/CONTENEDORES.md](docs/CONTENEDORES.md).
+
 ## 🚀 Características
 
-- ✅ Crear prompts con análisis automático IA (OpenRouter)
+- ✅ Crear prompts con análisis automático IA (DeepSeek)
 - ✅ Crear prompts sin análisis (modo manual)
 - ✅ Editar prompts y metadata
 - ✅ Eliminar prompts
@@ -27,7 +41,7 @@ Backend (Node.js + Express + TypeScript)
     ↓
 PostgreSQL + Redis + File Storage
     ↓
-OpenRouter API (Análisis IA)
+DeepSeek API (Análisis IA)
 ```
 
 ## 🛠️ Stack Tecnológico
@@ -46,53 +60,19 @@ OpenRouter API (Análisis IA)
 - Sharp (image processing)
 
 ### Infraestructura
-- PostgreSQL 15
-- Redis 7
-- Railway (hosting)
+- PostgreSQL (en producción, imagen `postgres-ssl` 18 fijada por digest; 15+ en desarrollo local)
+- Redis (en producción, imagen 8.2 fijada por digest; 7+ en desarrollo local)
+- Docker Compose en `/home/ubuntu/stacks/promotkimi` (Railway solo como legado detenido)
 
-## 🚀 Deployment en Railway
+## 🚀 Deployment (histórico: Railway, ya no se usa)
 
-### 1. Crear proyecto en Railway
+El despliegue anterior en **Railway** quedó **detenido como respaldo frío** el 2026-12-14 y su auto-deploy se desactivó el 2026-12-15. **No uses Railway para producción.**
 
-```bash
-# Instalar Railway CLI
-npm install -g @railway/cli
+El entorno actual de producción son contenedores Docker Compose en `/home/ubuntu/stacks/promotkimi`; consulta [docs/CONTENEDORES.md](docs/CONTENEDORES.md). El archivo `railway.yaml` se conserva solo como legado y el detalle del corte está en `/home/ubuntu/repos/MIGRACION_RAILWAY_RUNBOOK.md`.
 
-# Login
-railway login
+## 🖥️ Desarrollo Local (solo desarrollo; no es producción)
 
-# Inicializar proyecto
-railway init
-```
-
-### 2. Configurar variables de entorno
-
-En el dashboard de Railway, configura las siguientes variables:
-
-```bash
-# Database
-DATABASE_URL=postgresql://user:password@host:port/dbname
-
-# Redis
-REDIS_URL=redis://host:port
-
-# OpenRouter
-OPENROUTER_API_KEY=sk-or-v1-...
-OPENROUTER_MODEL=openrouter/auto
-
-# App
-NODE_ENV=production
-PORT=3001
-WEB_URL=https://your-app.railway.app
-```
-
-### 3. Deploy
-
-```bash
-railway up
-```
-
-## 🖥️ Desarrollo Local
+> **Esta sección es solo para desarrollo local.** La aplicación en producción corre en contenedores Docker Compose (ver [docs/CONTENEDORES.md](docs/CONTENEDORES.md)); estos pasos levantan Vite y el backend con `npm` desde el repo y no modifican producción.
 
 ### Requisitos
 - Node.js 20+
@@ -103,7 +83,7 @@ railway up
 
 ```bash
 git clone <repo-url>
-cd promptvault
+cd promotkimi
 
 # Instalar dependencias del frontend
 npm install

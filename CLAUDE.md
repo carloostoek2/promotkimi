@@ -10,28 +10,51 @@ PromptVault is a prompt repository system with automatic AI analysis via DeepSee
 
 - **Frontend**: React 18 + TypeScript + Vite + Tailwind CSS + shadcn/ui + Zustand
 - **Backend**: Node.js 20 + Express + TypeScript + Prisma ORM + BullMQ (job queue) + Sharp (image processing)
-- **Database**: PostgreSQL 15
-- **Cache/Jobs**: Redis 7
-- **Deployment**: Railway (web + api services, shared uploads volume)
+- **Database**: PostgreSQL (en producción, imagen `postgres-ssl` 18 fijada por digest; 15+ en desarrollo local)
+- **Cache/Jobs**: Redis (en producción, imagen 8.2 fijada por digest; 7+ en desarrollo local)
+- **Deployment**: Docker Compose en `/home/ubuntu/stacks/promotkimi` (producción en contenedores; ver [docs/CONTENEDORES.md](docs/CONTENEDORES.md)). Railway quedó detenido como respaldo frío y no es el entorno actual.
 
-## Common Commands
+## Entorno y operación en contenedores (producción)
+
+El código de este repo se despliega en producción con Docker Compose desde el stack `/home/ubuntu/stacks/promotkimi` (la fuente de verdad es `/home/ubuntu/stacks/promotkimi/compose.yaml`). El repo local es `/home/ubuntu/repos/promotkimi`, rama `main`.
+
+- **URL pública:** `https://kimi.srtak.ink` vía `cloudflared-edge` (Cloudflare Tunnel). `promotkimi-web` también escucha en `127.0.0.1:8082` para smoke local; `api`, `postgres` y `redis` no publican puertos en el host.
+- **Servicios:** `promotkimi-postgres` (volumen `pgdata`), `promotkimi-redis` (volumen `redisdata`), `promotkimi-migrate` (one-shot `prisma db push --skip-generate`), `promotkimi-api` (`:3001` interno) y `promotkimi-web` (nginx `:80` interno; red `edge` con alias `promotkimi-web`).
+- **Datos:** uploads en el bind mount `/home/ubuntu/data/promotkimi/uploads:/app/uploads`; base restaurada desde Railway el 2026-12-14 (129 prompts, 356 versiones).
+- **Secretos:** viven en `/home/ubuntu/stacks/promotkimi/secrets/` (700/600) y se montan como Docker Compose secrets en `/run/secrets` (`DATABASE_URL`, `REDIS_URL`, `DEEPSEEK_API_KEY`, `postgres_password`, `redis_password`, `redis.conf`); `entrypoint.sh` exporta los tres primeros. No leas, imprimas ni cites `.env`, `app.env` ni `secrets/`.
+- **Operación (solo lectura):** `/home/ubuntu/stacks/scripts/stackctl list`, `... ps promotkimi`, `... health promotkimi`, `... logs promotkimi [servicio]`. Si tu sesión no tiene el grupo `docker` activo, el wrapper reejecuta con `sg docker` o puedes usar `sg docker -c '...'`.
+- **Despliegue y auto-deploy:** `/home/ubuntu/stacks/scripts/deploy.sh promotkimi [--tag <version>] [--skip-build] [--dry-run]` requiere aprobación explícita. Un push a `main` dispara GitHub webhook → Komodo Action `autodeploy` → `/home/ubuntu/stacks/scripts/autodeploy.sh promotkimi` → `deploy.sh`. Cada cambio se commitea y se pushea a `main`; el push dispara el auto-deploy en producción, así que deja el repo limpio antes de empujar. Para pausar el auto-deploy edita `ENABLED_STACKS` en `/home/ubuntu/stacks/scripts/autodeploy.conf`.
+- **Prohibido:** `docker compose down`, `down -v`, `docker volume rm`, `docker rm -f`, `prune`, borrar volúmenes, bases o respaldos, tocar `cloudflared-edge` y mutar producción sin aprobación. Las migraciones Prisma son one-way: el rollback de imagen no revierte esquema ni datos.
+- **Validaciones:** `/home/ubuntu/stacks/scripts/check-all.sh`. El detalle completo (límites, redes, backups, restauración, rollback y reglas) está en [docs/CONTENEDORES.md](docs/CONTENEDORES.md) y en `/home/ubuntu/stacks/AGENTS.md`.
+
+Railway no es el entorno actual: sus deployments están detenidos como respaldo frío y el auto-deploy se desactivó el 2026-12-15; `railway.yaml` se conserva solo como legado.
+
+## Comandos comunes (desarrollo local)
+
+Los comandos siguientes son solo para desarrollo local desde este repo; no reemplazan el runtime de contenedores de producción (consulta [docs/CONTENEDORES.md](docs/CONTENEDORES.md)).
 
 ```bash
-# Start full stack (requires PostgreSQL and Redis running locally)
+# Iniciar el stack completo en desarrollo (requiere PostgreSQL y Redis locales)
 npm run dev
 
-# Build frontend
+# Construir frontend
 npm run build
 
-# Build backend
+# Construir backend
 npm run build:backend
 
-# Database migrations (runs from backend/)
+# Migraciones de esquema en desarrollo (desde backend/)
+# En producción las aplica el contenedor one-shot migrate con `prisma db push --skip-generate`
 cd backend && npx prisma migrate dev --name <name>
 cd backend && npx prisma generate
 
-# Prisma Studio (visual DB editor)
+# Prisma Studio (editor visual de la base)
 cd backend && npx prisma studio
+
+# Tests y validaciones de desarrollo
+cd backend && npm test
+cd backend && npx tsc --noEmit
+npm run lint
 ```
 
 ## Architecture
@@ -79,6 +102,8 @@ Core entities:
 - **AnalysisJob**: Tracks async AI analysis jobs (status, attempts, result)
 
 ## Environment Variables
+
+> Nota de producción: en contenedores, `DATABASE_URL`, `REDIS_URL` y `DEEPSEEK_API_KEY` se montan como secretos en `/run/secrets` y `entrypoint.sh` los exporta; `.env` y `app.env` del stack solo contienen configuración no sensible. Lo siguiente aplica a desarrollo local (`backend/.env` y `.env` de la raíz).
 
 Frontend (`.env`):
 - `VITE_API_URL` - Backend API URL (default: http://localhost:3001)
