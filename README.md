@@ -11,7 +11,7 @@ La producción de `promotkimi` corre en **Docker Compose** en el servidor local,
 - **Contenedores:** `promotkimi-postgres`, `promotkimi-redis`, `promotkimi-migrate` (one-shot), `promotkimi-api` y `promotkimi-web`; `web` también escucha en `127.0.0.1:8082` para smoke local.
 - **Datos:** volumen `pgdata` para PostgreSQL, volumen `redisdata` para Redis y bind mount `/home/ubuntu/data/promotkimi/uploads:/app/uploads` para archivos; base restaurada desde Railway el 2026-12-14 (129 prompts, 356 versiones).
 - **Secretos:** montados como Docker Compose secrets en `/run/secrets` desde `/home/ubuntu/stacks/promotkimi/secrets/`; `.env` y `app.env` solo contienen configuración no sensible.
-- **Operación y despliegue:** `stackctl`, `deploy.sh` y auto-deploy por push a `main` (Komodo). Cada cambio se commitea y se pushea a `main`; el push dispara el despliegue en producción, así que deja el repo limpio antes de empujar.
+- **Operación y despliegue:** `stackctl`, `deploy.sh` y auto-deploy por merge del PR de release a `main` (Komodo). Los cambios entran por PR a `dev` (rama propia desde `dev`, ver `/home/ubuntu/stacks/FLUJO_RAMAS.md`); el merge a `main` dispara el despliegue en producción, así que deja el repo limpio antes de empujar.
 - **Railway:** quedó **detenido como respaldo frío** desde el 2026-12-14; no es el entorno actual.
 
 Detalle completo (servicios, límites, redes, datos, migraciones, respaldos, restauración, rollback, validaciones y reglas de seguridad): [docs/CONTENEDORES.md](docs/CONTENEDORES.md).
