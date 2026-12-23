@@ -141,7 +141,7 @@ Un push a la rama `main` del repo de GitHub dispara el flujo automático:
 
 Consecuencias importantes:
 
-- **Cualquier push a `main` despliega en producción.** Cada cambio se commitea y se pushea a `main`; deja el repo limpio antes de empujar y no reescribas historia publicada.
+- **Cualquier push a `main` despliega en producción, y los cambios llegan a `main` por el PR de release `dev` → `main`.** Cada cambio se commitea en su propia rama desde `dev` y entra por PR a `dev` (ver `/home/ubuntu/stacks/FLUJO_RAMAS.md`); deja el repo limpio antes de empujar y no reescribas historia publicada.
 - Para pausar el auto-deploy de `promotkimi`, edita `ENABLED_STACKS` en `/home/ubuntu/stacks/scripts/autodeploy.conf` (cambio fuera del repo; requiere aprobación).
 - En el panel Komodo, no uses `Destroy` / `Destroy Stack` (ejecuta `docker compose down`). `Stop`/`Restart` también son mutaciones y requieren aprobación.
 
@@ -216,7 +216,7 @@ npm run build
 2. **No toques `cloudflared-edge`** ni el stack `edge` fuera de lectura (`stackctl list`, `stackctl ps edge`). No toques otros stacks ajenos a la tarea.
 3. **Toda mutación en producción requiere aprobación explícita** del usuario: desplegar, reconstruir, reiniciar, detener, levantar, restaurar, cambiar esquema o editar `compose.yaml`/`autodeploy.conf`.
 4. **Secretos:** nunca leas, imprimas, copies ni cites el contenido de `.env`, `app.env` ni `secrets/*`; no los pases por argumentos de `docker`/`docker compose` ni los incluyas en reportes, commits, logs, issues o prompts a servicios externos.
-5. **Git:** cada cambio se commitea y se pushea a `main` (Conventional Commits). Un push a `main` dispara el auto-deploy a producción vía Komodo; deja el repo limpio antes de empujar.
+5. **Git:** cada cambio se commitea en su propia rama desde `dev` y entra por PR a `dev` (Conventional Commits); el merge del PR de release `dev` → `main` dispara el auto-deploy a producción vía Komodo; deja el repo limpio antes de empujar. Ver `/home/ubuntu/stacks/FLUJO_RAMAS.md`.
 6. **Docker y privilegios:** usa `stackctl` o `sg docker -c '...'`; no concedas acceso al socket de Docker a otros agentes, no montes `/var/run/docker.sock` en contenedores y no uses contenedores privilegiados.
 7. **Comandos destructivos:** no ejecutes `rm -rf`, `kill`, `docker exec` arbitrario, `chmod`/`chown` masivos ni scripts sin revisar.
 8. **Imágenes:** las imágenes base se fijan por digest en `/home/ubuntu/stacks/base-images.txt`; nunca uses `:latest` sin digest ni cambies digests sin aprobación.
