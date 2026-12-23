@@ -1,5 +1,21 @@
 # CLAUDE.md
 
+## Flujo de ramas (obligatorio)
+
+Doc completo: `/home/ubuntu/stacks/FLUJO_RAMAS.md`.
+
+- `dev` es la rama de integración. Cada cambio va en su propia rama desde `dev`
+  (`feat/…`, `fix/…`, `docs/…`, `chore/…`, `refactor/…`), commit convencional,
+  push de ESA rama y PR contra `dev` (squash merge).
+- Prohibido pushear directo a `dev` o a `main`: GitHub lo rechaza (rama protegida)
+  y el hook local `pre-push` lo bloquea. No trabajes en `main`.
+- `main` es producción: solo entra por PR `dev` → `main` (release, merge commit);
+  ese merge dispara el auto-deploy. Hotfix: rama desde `main`, PR a `main`, y
+  back-merge a `dev`.
+- Antes de mergear un PR: revisión registrada en el PR con veredicto y tests en
+  verde. Herramientas: `scripts/nueva-rama.sh`, `scripts/cerrar-pr.sh` en
+  `/home/ubuntu/stacks/scripts/`.
+
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 ## Project Overview
@@ -23,7 +39,7 @@ El código de este repo se despliega en producción con Docker Compose desde el 
 - **Datos:** uploads en el bind mount `/home/ubuntu/data/promotkimi/uploads:/app/uploads`; base restaurada desde Railway el 2026-12-14 (129 prompts, 356 versiones).
 - **Secretos:** viven en `/home/ubuntu/stacks/promotkimi/secrets/` (700/600) y se montan como Docker Compose secrets en `/run/secrets` (`DATABASE_URL`, `REDIS_URL`, `DEEPSEEK_API_KEY`, `postgres_password`, `redis_password`, `redis.conf`); `entrypoint.sh` exporta los tres primeros. No leas, imprimas ni cites `.env`, `app.env` ni `secrets/`.
 - **Operación (solo lectura):** `/home/ubuntu/stacks/scripts/stackctl list`, `... ps promotkimi`, `... health promotkimi`, `... logs promotkimi [servicio]`. Si tu sesión no tiene el grupo `docker` activo, el wrapper reejecuta con `sg docker` o puedes usar `sg docker -c '...'`.
-- **Despliegue y auto-deploy:** `/home/ubuntu/stacks/scripts/deploy.sh promotkimi [--tag <version>] [--skip-build] [--dry-run]` requiere aprobación explícita. Un push a `main` dispara GitHub webhook → Komodo Action `autodeploy` → `/home/ubuntu/stacks/scripts/autodeploy.sh promotkimi` → `deploy.sh`. Cada cambio se commitea y se pushea a `main`; el push dispara el auto-deploy en producción, así que deja el repo limpio antes de empujar. Para pausar el auto-deploy edita `ENABLED_STACKS` en `/home/ubuntu/stacks/scripts/autodeploy.conf`.
+- **Despliegue y auto-deploy:** `/home/ubuntu/stacks/scripts/deploy.sh promotkimi [--tag <version>] [--skip-build] [--dry-run]` requiere aprobación explícita. Un push a `main` dispara GitHub webhook → Komodo Action `autodeploy` → `/home/ubuntu/stacks/scripts/autodeploy.sh promotkimi` → `deploy.sh`. Los cambios entran por PR a `dev` y llegan a `main` con el PR de release `dev` → `main` (ver «Flujo de ramas»); ese merge dispara el auto-deploy en producción, así que deja el repo limpio antes de empujar. Para pausar el auto-deploy edita `ENABLED_STACKS` en `/home/ubuntu/stacks/scripts/autodeploy.conf`.
 - **Prohibido:** `docker compose down`, `down -v`, `docker volume rm`, `docker rm -f`, `prune`, borrar volúmenes, bases o respaldos, tocar `cloudflared-edge` y mutar producción sin aprobación. Las migraciones Prisma son one-way: el rollback de imagen no revierte esquema ni datos.
 - **Validaciones:** `/home/ubuntu/stacks/scripts/check-all.sh`. El detalle completo (límites, redes, backups, restauración, rollback y reglas) está en [docs/CONTENEDORES.md](docs/CONTENEDORES.md) y en `/home/ubuntu/stacks/AGENTS.md`.
 
